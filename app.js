@@ -17,6 +17,13 @@
 
   var booted = false;
   var unityInstance = null;
+  // Heavy Unity assets are served by jsDelivr when reachable (much faster from
+  // mainland China than github.io). The tag is immutable; bump it + app.js when
+  // Build/* changes. A tiny HEAD probe falls back to same-origin files if the
+  // CDN is unavailable. Add ?cdn=0 to force the fallback.
+  var ASSET_TAG = "site-20261229a";
+  var MIRROR_BUILD = "https://cdn.jsdelivr.net/gh/HEAVENLY717/voxel-demolition@" + ASSET_TAG + "/Build";
+  var LOCAL_BUILD = "Build";
 
   function fitStage() {
     if (!stageWrap) return;
@@ -60,6 +67,27 @@
     if (errorPanel) errorPanel.hidden = false;
   }
 
+  function chooseAssetBase(done) {
+    var params = new URLSearchParams(window.location.search || "");
+    if (params.get("cdn") === "0" || !MIRROR_BUILD) { done(LOCAL_BUILD); return; }
+    if (params.get("cdn") === "1") { done(MIRROR_BUILD); return; }
+    var finished = false;
+    var timer = setTimeout(function () {
+      if (finished) return;
+      finished = true;
+      done(LOCAL_BUILD);
+    }, 3500);
+    function finish(base) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      done(base);
+    }
+    fetch(MIRROR_BUILD + "/WebGL.loader.js", { method: "HEAD", mode: "cors", cache: "no-store" })
+      .then(function (res) { finish(res && res.ok ? MIRROR_BUILD : LOCAL_BUILD); })
+      .catch(function () { finish(LOCAL_BUILD); });
+  }
+
   function boot() {
     if (booted) return;
     booted = true;
@@ -68,7 +96,13 @@
     canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     canvas.addEventListener("mousedown", function () { try { canvas.focus(); } catch (e) {} });
 
-    var buildUrl = "Build";
+    setProgress(0);
+    loading.style.display = "flex";
+    loading.classList.remove("is-hidden");
+    chooseAssetBase(function (base) { startUnity(base); });
+  }
+
+  function startUnity(buildUrl) {
     var config = {
       dataUrl: buildUrl + "/WebGL.data",
       frameworkUrl: buildUrl + "/WebGL.framework.js",
@@ -79,10 +113,6 @@
       productVersion: "0.1",
       showBanner: showBanner
     };
-
-    setProgress(0);
-    loading.style.display = "flex";
-    loading.classList.remove("is-hidden");
 
     var script = document.createElement("script");
     script.src = buildUrl + "/WebGL.loader.js";
@@ -100,11 +130,23 @@
           try { if (unityInstance && unityInstance.Quit) unityInstance.Quit(); } catch (e) {}
         });
       }).catch(function (message) {
-        fail(String(message || "WebGL 初始化失败"));
+        if (buildUrl !== LOCAL_BUILD) {
+          // Mirror loaded the loader but Unity assets failed: retry same-origin.
+          var localUrl = new URL(window.location.href);
+          localUrl.searchParams.set("cdn", "0");
+          window.location.replace(localUrl.toString());
+        } else {
+          fail(String(message || "WebGL 初始化失败"));
+        }
       });
     };
     script.onerror = function () {
-      fail("找不到 WebGL.loader.js，请检查站点文件是否上传完整。");
+      if (buildUrl !== LOCAL_BUILD) {
+        // CDN unavailable despite probe: fall back to the same-origin loader.
+        startUnity(LOCAL_BUILD);
+      } else {
+        fail("找不到 WebGL.loader.js，请检查站点文件是否上传完整。");
+      }
     };
     document.body.appendChild(script);
   }

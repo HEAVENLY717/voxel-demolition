@@ -13,6 +13,13 @@
 
 > 需要支持 WebGL2 的桌面浏览器和键盘鼠标；手机/平板触屏未做适配，页面会提示，可以手动选择仍然加载。
 
+## 加载线路与离线兜底
+
+GitHub Pages 在部分国内网络下很慢，所以网页会把 Unity 的大资源（wasm / data / framework）
+优先从 jsDelivr 的固定 tag 镜像加载；页面自身只是几十 KB 的静态壳。如果 CDN 探测失败，
+会自动回落到本站同目录的 `Build/` 资源；也可以手动在网址后加 `&cdn=0` / `?cdn=0` 强制走原站。
+中文字体是 Noto Sans SC 的游戏字符子集（约 300 KB），不依赖访客系统字体。
+
 ## 地图直达参数
 
 `?map=coast`（阳光海岸）、`?map=harbor`（晴空港区）、`?map=oldtown`（老城厢）、`?map=airport`（晴空机场）、`?map=site`（城南工地）、`?map=base`（北岭基地）、`?map=city`（晴川都会）、`?map=school`（晴川大学）。
