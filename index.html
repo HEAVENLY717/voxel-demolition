@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>拆迁 · VOXEL DEMOLITION — 浏览器免费玩</title>
+  <meta name="description" content="拆迁 · VOXEL DEMOLITION 免费网页版：全物体体素、真实物理、九把武器，八张可拆地图，含五层教学楼「晴川大学」。打开浏览器就能玩。">
+  <meta name="theme-color" content="#07131f">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="拆迁 · VOXEL DEMOLITION">
+  <meta property="og:description" content="免费网页版，打开浏览器就能拆学校、机场、都会天际线。八张地图，全物体体素，真实物理。">
+  <meta property="og:image" content="assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="site">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="拆迁 首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text"><strong>拆迁</strong><small>VOXEL DEMOLITION</small></span>
+      </a>
+      <nav class="nav" aria-label="站点导航">
+        <span class="nav-note">8 张地图 · 免费网页版</span>
+        <a class="nav-link" href="?map=school">晴川大学</a>
+        <a class="nav-link" href="?map=city">晴川都会</a>
+        <a class="nav-link" href="https://github.com/HEAVENLY717/voxel-demolition" target="_blank" rel="noopener">GitHub</a>
+        <button class="nav-btn" id="fullscreen-btn" type="button" hidden>全屏</button>
+      </nav>
+    </header>
+
+    <main class="stage-wrap" aria-label="游戏画面">
+      <section class="stage" id="stage" aria-label="拆迁 WebGL 游戏">
+        <canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="拆迁游戏画布">
+          你的浏览器需要支持 WebGL2 才能运行本游戏。
+        </canvas>
+
+        <div class="overlay loading" id="unity-loading" role="status" aria-live="polite">
+          <div class="loader-mark">拆迁</div>
+          <div class="loader-title">正在搭建拆迁现场</div>
+          <div class="loader-bar"><span id="loader-fill"></span></div>
+          <div class="loader-pct" id="loader-pct">0%</div>
+          <div class="loader-hint">首次加载约 26 MB，之后浏览器会缓存资源。</div>
+        </div>
+
+        <div class="unity-warning" id="unity-warning" aria-live="polite"></div>
+
+        <div class="overlay error" id="error-panel" role="alert" hidden>
+          <div class="loader-mark">拆迁</div>
+          <h2>现场没搭起来</h2>
+          <p id="error-message">WebGL 资源没有成功加载。</p>
+          <p class="error-hint">请刷新重试，并确认浏览器已启用硬件加速 / WebGL2。</p>
+          <button class="btn-primary" id="error-retry" type="button">重新加载</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <span class="keys">
+        <kbd>WASD</kbd> 移动 <kbd>鼠标</kbd> 瞄准/开火 <kbd>1–9</kbd> 切武器
+        <kbd>M</kbd> 切地图 <kbd>H</kbd> 界面 <kbd>Esc</kbd> 暂停
+      </span>
+      <span class="footer-right">
+        免费静态托管 · <a href="https://github.com/HEAVENLY717/voxel-demolition" target="_blank" rel="noopener">GitHub Pages</a>
+        · <a href="FONT-LICENSE-NotoSansSC.txt">字体许可</a>
+      </span>
+    </footer>
+  </div>
+
+  <div class="gate" id="mobile-gate" hidden role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate-card">
+      <div class="gate-kicker">网页版提示</div>
+      <h2 id="gate-title">键鼠才能拆得动</h2>
+      <p>网页版依赖键盘和鼠标（WASD 移动、鼠标瞄准/开火），手机浏览器没有做触控适配，WebGL 在手机上也容易内存不足。</p>
+      <p>请换一台电脑浏览器打开；如果你给手机或平板接了键鼠，也可以强行加载。</p>
+      <div class="gate-actions">
+        <button class="btn-primary" id="mobile-continue" type="button">仍然加载</button>
+        <a class="btn-ghost" href="https://github.com/HEAVENLY717/voxel-demolition" target="_blank" rel="noopener">查看项目</a>
+      </div>
+    </div>
+  </div>
+
+  <noscript>这个网页版需要启用 JavaScript 才能加载游戏。</noscript>
+  <script src="app.js"></script>
+</body>
+</html>
